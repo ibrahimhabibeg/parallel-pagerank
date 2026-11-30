@@ -6,6 +6,7 @@ from scipy.sparse import csr_array
 
 from pagerank import (
     create_markov_matrix,
+    pagerank,
     pagerank_sequential,
     pagerank_sequential_step,
     pagerank_worker,
@@ -124,3 +125,24 @@ def test_sequential_zero_alpha_is_uniform(deadend_graph):
     expected = np.full(deadend_graph.shape[0], 1.0 / deadend_graph.shape[0])
 
     assert np.allclose(ranks, expected)
+
+
+@pytest.mark.parametrize(
+    "graph_fixture",
+    [
+        "cycle_graph",
+        "star_graph",
+        "deadend_graph",
+        "asymmetric_graph",
+    ],
+)
+@pytest.mark.parametrize("number_of_workers", [1, 2, 3, 4, 6])
+def test_parallel_matches_sequential_across_worker_counts(
+    graph_fixture, number_of_workers, request
+):
+    graph = request.getfixturevalue(graph_fixture)
+
+    parallel_ranks = pagerank(graph, number_of_workers=number_of_workers)
+    sequential_ranks = pagerank_sequential(graph)
+
+    assert np.allclose(parallel_ranks, sequential_ranks, atol=1e-7)
