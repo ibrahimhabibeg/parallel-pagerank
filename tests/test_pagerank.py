@@ -81,3 +81,14 @@ def test_pagerank_worker_row_slices_and_shutdown(star_graph, start_row, end_row)
     assert (out_start, out_end) == (start_row, end_row)
     assert np.allclose(worker_v, expected)
     assert output_queue.empty()
+
+
+def test_pagerank_worker_immediate_shutdown(star_graph):
+    markov = create_markov_matrix(star_graph)
+    input_queue = Queue()
+    output_queue = Queue()
+    input_queue.put(None)
+
+    pagerank_worker(markov, 0.85, 0, markov.shape[0], input_queue, output_queue)
+
+    assert output_queue.empty()
