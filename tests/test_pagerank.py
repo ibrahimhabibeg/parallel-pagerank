@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from scipy.sparse import csr_array
 
-from pagerank import create_markov_matrix
+from pagerank import create_markov_matrix, pagerank_sequential_step
 
 
 @pytest.mark.parametrize(
@@ -40,3 +40,14 @@ def test_create_markov_matrix_empty_graph():
     assert isinstance(markov, csr_array)
     assert markov.shape == (4, 4)
     assert np.all(markov.toarray() == 0.0)
+
+
+@pytest.mark.parametrize("alpha", [0.0, 0.5, 0.85, 1.0])
+def test_sequential_step_matches_formula(asymmetric_graph, alpha):
+    markov = create_markov_matrix(asymmetric_graph)
+    v = np.array([0.5, 0.3, 0.2])
+
+    result = pagerank_sequential_step(markov, v, alpha)
+    expected = alpha * (markov @ v) + (1 - alpha) / markov.shape[0]
+
+    assert np.allclose(result, expected)
