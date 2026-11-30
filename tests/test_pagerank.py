@@ -4,7 +4,12 @@ import numpy as np
 import pytest
 from scipy.sparse import csr_array
 
-from pagerank import create_markov_matrix, pagerank_sequential_step, pagerank_worker
+from pagerank import (
+    create_markov_matrix,
+    pagerank_sequential,
+    pagerank_sequential_step,
+    pagerank_worker,
+)
 
 
 @pytest.mark.parametrize(
@@ -92,3 +97,23 @@ def test_pagerank_worker_immediate_shutdown(star_graph):
     pagerank_worker(markov, 0.85, 0, markov.shape[0], input_queue, output_queue)
 
     assert output_queue.empty()
+
+
+@pytest.mark.parametrize(
+    "graph_fixture",
+    [
+        "cycle_graph",
+        "star_graph",
+        "deadend_graph",
+        "disconnected_graph",
+        "asymmetric_graph",
+    ],
+)
+@pytest.mark.parametrize("alpha", [0.1, 0.5, 0.85, 0.99])
+def test_sequential_probability_distribution(graph_fixture, alpha, request):
+    graph = request.getfixturevalue(graph_fixture)
+    ranks = pagerank_sequential(graph, alpha=alpha)
+
+    assert ranks.shape == (graph.shape[0],)
+    assert np.all(ranks > 0)
+    assert np.isclose(ranks.sum(), 1.0)
