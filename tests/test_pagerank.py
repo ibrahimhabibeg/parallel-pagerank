@@ -117,3 +117,10 @@ def test_sequential_probability_distribution(graph_fixture, alpha, request):
     assert ranks.shape == (graph.shape[0],)
     assert np.all(ranks > 0)
     assert np.isclose(ranks.sum(), 1.0)
+
+
+def test_sequential_zero_alpha_is_uniform(deadend_graph):
+    ranks = pagerank_sequential(deadend_graph, alpha=0.0)
+    expected = np.full(deadend_graph.shape[0], 1.0 / deadend_graph.shape[0])
+
+    assert np.allclose(ranks, expected)
