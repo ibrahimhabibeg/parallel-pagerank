@@ -1,8 +1,10 @@
+from queue import Queue
+
 import numpy as np
 import pytest
 from scipy.sparse import csr_array
 
-from pagerank import create_markov_matrix, pagerank_sequential_step
+from pagerank import create_markov_matrix, pagerank_sequential_step, pagerank_worker
 
 
 @pytest.mark.parametrize(
@@ -51,3 +53,31 @@ def test_sequential_step_matches_formula(asymmetric_graph, alpha):
     expected = alpha * (markov @ v) + (1 - alpha) / markov.shape[0]
 
     assert np.allclose(result, expected)
+
+
+@pytest.mark.parametrize(("start_row", "end_row"), [(0, 2), (2, 4), (2, 2)])
+def test_pagerank_worker_row_slices_and_shutdown(star_graph, start_row, end_row):
+    markov = create_markov_matrix(star_graph)
+    v = np.array([0.4, 0.3, 0.2, 0.1])
+    alpha = 0.85
+
+    input_queue = Queue()
+    output_queue = Queue()
+    input_queue.put(v)
+    input_queue.put(None)
+
+    pagerank_worker(
+        markov[start_row:end_row],
+        alpha,
+        start_row,
+        end_row,
+        input_queue,
+        output_queue,
+    )
+
+    worker_v, out_start, out_end = output_queue.get_nowait()
+    expected = pagerank_sequential_step(markov, v, alpha)[start_row:end_row]
+
+    assert (out_start, out_end) == (start_row, end_row)
+    assert np.allclose(worker_v, expected)
+    assert output_queue.empty()
