@@ -80,10 +80,10 @@ def pagerank(A, alpha=0.85, max_iter=100, tol=1e-6, number_of_workers=cpu_count(
 
         diff_norm = np.sqrt(np.sum((new_v - v) ** 2))
 
+        v = new_v
+
         if diff_norm < tol:
             break
-
-        v = new_v
 
     for q in input_queues:
         q.put(None)
@@ -119,8 +119,8 @@ def pagerank_sequential(A, alpha=0.85, max_iter=100, tol=1e-6):
         new_v += alpha * v[deadends].sum() / N
 
         diff_norm = np.sqrt(np.sum((new_v - v) ** 2))
+        v = new_v
+
         if diff_norm < tol:
             break
-
-        v = new_v
     return v

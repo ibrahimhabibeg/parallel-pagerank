@@ -71,7 +71,7 @@ class SnapDataManager:
 
         weights = np.ones(len(df), dtype=np.float32)
         adjacency_matrix = csr_array(
-            (weights, (df["source"], df["target"])), shape=(num_nodes, num_nodes)
+            (weights, (df["target"], df["source"])), shape=(num_nodes, num_nodes)
         )
         return adjacency_matrix
 
