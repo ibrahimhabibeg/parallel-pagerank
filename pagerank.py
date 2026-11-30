@@ -1,5 +1,6 @@
+from multiprocessing import Process, Queue, cpu_count
+
 import numpy as np
-from multiprocessing import Process, cpu_count, Queue
 
 
 def pagerank_worker(M, alpha, start_row, end_row, input_queue, output_queue):
@@ -32,7 +33,10 @@ def create_markov_matrix(A):
     return A.tocsr()
 
 
-def pagerank(A, alpha=0.85, max_iter=100, tol=1e-6, number_of_workers=cpu_count()):
+def pagerank(A, alpha=0.85, max_iter=100, tol=1e-6, number_of_workers=None):
+    if number_of_workers is None:
+        number_of_workers = cpu_count()
+
     out_degrees = np.array(A.sum(axis=0)).flatten()
     deadends = np.where(out_degrees == 0)[0]
 

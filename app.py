@@ -1,12 +1,14 @@
 import os
-import streamlit as st
-from data_manager import supported_datasets, get_data_manager
-from threading import Thread
-from pagerank import pagerank, pagerank_sequential
 import time
 from os import cpu_count
+from threading import Thread
+
 import plotly.graph_objects as go
+import streamlit as st
 from plotly.subplots import make_subplots
+
+from data_manager import get_data_manager, supported_datasets
+from pagerank import pagerank, pagerank_sequential
 
 DEFAULT_DATASET = supported_datasets[0]
 
@@ -109,8 +111,6 @@ def render_algorithm_run_section():
 
 def render_results_section_from_computed_values():
     computed_values = st.session_state["computed_values"]
-    parallel_results = computed_values["parallel_results"]
-    sequential_results = computed_values["sequential_results"]
     parallel_running_time = computed_values["parallel_running_time"]
     sequential_running_time = computed_values["sequential_running_time"]
     all_process_counts = computed_values["all_process_counts"]

@@ -1,9 +1,10 @@
-import os
-import requests
 import gzip
-import pandas as pd
-from scipy.sparse import csr_array
+import os
+
 import numpy as np
+import pandas as pd
+import requests
+from scipy.sparse import csr_array
 
 dataset_link = {
     "web-Google": "https://snap.stanford.edu/data/web-Google.txt.gz",
@@ -82,7 +83,7 @@ class SnapDataManager:
         return dataset_number_edges[self.dataset_name]
 
 
-data_managers = {name: SnapDataManager(name) for name in dataset_link.keys()}
+data_managers = {name: SnapDataManager(name) for name in dataset_link}
 
 
 def get_data_manager(dataset_name):
