@@ -31,3 +31,12 @@ def test_create_markov_matrix_properties(graph_fixture, request):
 
     assert np.allclose(markov_col_sums[non_deadend_cols], 1.0)
     assert np.allclose(markov_col_sums[deadend_cols], 0.0)
+
+
+def test_create_markov_matrix_empty_graph():
+    empty_graph = csr_array((4, 4), dtype=np.float32)
+    markov = create_markov_matrix(empty_graph)
+
+    assert isinstance(markov, csr_array)
+    assert markov.shape == (4, 4)
+    assert np.all(markov.toarray() == 0.0)
