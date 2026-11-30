@@ -9,8 +9,10 @@ dependencies = [
     "numpy>=2.4.4",
     "pandas>=3.0.2",
     "plotly>=6.7.0",
+    "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "requests>=2.33.1",
+    "ruff>=0.17.6",
     "scipy>=1.17.1",
     "streamlit>=1.56.0",
 ]

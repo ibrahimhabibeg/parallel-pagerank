@@ -10,3 +10,7 @@ wheels/
 .venv
 
 data
+
+.ruff_cache
+.pytest_cache
+.DS_Store
