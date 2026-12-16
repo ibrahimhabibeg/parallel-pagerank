@@ -146,3 +146,11 @@ def test_parallel_matches_sequential_across_worker_counts(
     sequential_ranks = pagerank_sequential(graph)
 
     assert np.allclose(parallel_ranks, sequential_ranks, atol=1e-7)
+
+
+@pytest.mark.parametrize("alpha", [0.1, 0.5, 0.85, 0.99])
+def test_parallel_matches_sequential_across_alphas(deadend_graph, alpha):
+    parallel_ranks = pagerank(deadend_graph, alpha=alpha, number_of_workers=2)
+    sequential_ranks = pagerank_sequential(deadend_graph, alpha=alpha)
+
+    assert np.allclose(parallel_ranks, sequential_ranks, atol=1e-7)
