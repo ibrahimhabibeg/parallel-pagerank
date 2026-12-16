@@ -57,7 +57,7 @@ def pagerank(A, alpha=0.85, max_iter=100, tol=1e-6, number_of_workers=None):
             target=pagerank_worker,
             args=(
                 M[row_starts[i] : row_ends[i]],
-                0.85,
+                alpha,
                 row_starts[i],
                 row_ends[i],
                 input_queues[i],
